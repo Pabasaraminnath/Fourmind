@@ -13,3 +13,35 @@ def drop_piece(column,piece):
             board[row][column]= piece
             return True
         return False
+
+def check_win(piece):
+    for row in range(6):
+        for col in range(4):
+            if(board[row][col]== piece and
+               board[row][col +1]== piece and
+               board[row][col + 2]== piece and
+               board[row][col + 3] == piece):
+               return True
+    for row in range(3):
+        for col in range(7):
+            if(board[row][col]==piece and
+               board[row +1][col] ==piece and
+               board[row + 2][col] == piece and
+               board[row +3][col]== piece):
+                return True 
+
+        for row in range(3,6):
+            for col in range (4):
+                if(board[row][col]== piece and
+                   board[row -1][col +1]==piece and
+                   board[row - 2][col + 2] == piece and
+                   board[row -3][col +3] == piece):
+                    return True
+                for row in range(3):
+                    for col in range(4):
+                        if(board[row][col]== piece and
+                           board[row +1][col +1] == piece and
+                           board[row +2][col +2]== piece and
+                           board[row + 3][col +3]== piece):
+                            return True
+        return False
