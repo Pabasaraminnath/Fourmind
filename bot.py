@@ -42,8 +42,9 @@ def hard_move(piece):
       return move
 
    for col in [3,2,4,1,5,0,6]:
-      if col in cols:
+      if col in cols and safe_move(col,piece):
          return col
+   return random.choice(cols)
 
 
 def block_move(piece):
@@ -59,6 +60,23 @@ def block_move(piece):
                board.board[row][col]="."
                break
    return None
+
+def safe_move(col,piece):
+   if piece =="o":
+      other ="x"
+   else:
+      other="o"
+
+   for row in range(5,-1,-1):
+      if board.board[row][col]==".":
+         board.board[row][col]=piece
+         if block_move(other)!=None:
+            board.board[row][col]="."
+            return False
+         board.board[row][col]="."
+         return True
+   return False
+         
 
 def get_move(piece):
    cols=[]
