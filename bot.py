@@ -15,7 +15,7 @@ def block_move(piece):
                break
    return None
 
-def get_move():
+def get_move(piece):
    cols=[]
    for col in range(7):
       if board.board[0][col]==".":
