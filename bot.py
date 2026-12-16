@@ -109,7 +109,7 @@ def score_move(col,piece):
 
    board.board[placed_row][col]=piece
 
-   # Horizontal
+   
    for row in range(6):
       for start in range(4):
          count=0
@@ -194,6 +194,88 @@ def score_move(col,piece):
 
    return score
 
+def evaluvate(piece):
+   if piece=="o":
+      other ="x"
+   else:
+      other ="o"
+   score = 0
+
+   for row in range(6):
+      for col in range(4):
+         cells=[]
+         for i in range(4):
+            cells=[]
+            cells.append(board.board[row][col+i])
+
+         if other not in cells:
+            count = cells.count(piece)
+            score += count*count
+         if piece not in cells:
+            count = cells.count(other)
+            score -= count * count
+
+   for row in range(3,6):
+      for col in range(4):
+         cells = []
+         for i in range(4):
+            cells.append(board.board[row-i][col+i])
+
+            if other not in cells:
+               count = cells.count(piece)
+               score += count * count
+
+            if piece not in cells:
+               count = cells.count(other)
+               score -= count * count
+   return score
+
+def minimax(depth,piece,ai):
+   if piece == "o":
+      other ="x"
+   else:
+      other ="o"
+
+   if board.check_win(ai):
+      return 10000 + depth
+   if board.check_win(other):
+      return - 10000 - depth
+
+   if depth == 0 or board.check_draw():
+      return evaluvate(ai)
+
+   cols =[]
+   for col in range(7):
+      if board.board[0][col]==".":
+         cols.append(col)
+
+   if piece == ai:
+      best_score = -100000
+
+      for col in cols:
+         for row in range(5,-1,-1):
+            if board.board[row][col]==".":
+               board.board[row][col] = piece
+               score = minimax(depth -1,other,ai)
+               board.board[row][col]="."
+               break
+            if score > best_score:
+               best_score = score
+            else:
+               best_score =100000
+
+               for col in cols:
+                  for row in range(5,-1-1):
+                     if board.board[row][col]==".":
+                        board.board[row][col]= piece
+                        score = minimax(depth -1,other,ai)
+                        board.board[row][col]="."
+                        break
+
+                     if score < best_score:
+                        best_score = score
+
+            return best_score
 def opponent_move(piece):
    score = 0
 
