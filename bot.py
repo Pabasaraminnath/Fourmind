@@ -45,12 +45,20 @@ def hard_move(piece):
    best_score=-1
 
    for col in cols:
-      if safe_move(col,piece):
-         score = score_move(col,piece)
+     if safe_move(col,piece):
+        score = score_move(col,piece)
 
-         if score> best_score:
-            best_score = score
-            best_col = col
+        if col ==3:
+           score +=3
+        elif col ==2 or col ==4:
+           score+=2
+        elif col ==1 or col ==5:
+           score +=1
+
+        if score> best_score:
+           best_score = score
+           best_col = col
+
    if best_col !=None:
       return best_col
    return random.choice(cols)
@@ -86,19 +94,22 @@ def safe_move(col,piece):
          return True
    return False
 
+
 def score_move(col,piece):
    score=0
-   placed_row =None
+   placed_row = None
 
    for r in range(5,-1,-1):
       if board.board[r][col]==".":
-         row = r
+         placed_row = r
          break
-   if row is None:
+
+   if placed_row is None:
       return -1
 
-   board.board[row][col]=piece
+   board.board[placed_row][col]=piece
 
+   # Horizontal
    for row in range(6):
       for start in range(4):
          count=0
@@ -118,63 +129,69 @@ def score_move(col,piece):
             elif count==3:
                score+=5
 
+   
    for row in range(3):
-      count=0
-      blocked=False
-
-      for i in range(4):
-         cell=board.board[row+i][col]
-
-         if cell==piece:
-            count+=1
-         elif cell!=".":
-            blocked=True
-
-      if not blocked:
-         if count==2:
-            score+=2
-         elif count==3:
-            score+=5
-
-   for row in range (3):
-      for col in range(4):
-         count= 0
-         blocked =False
+      for c in range(7):
+         count=0
+         blocked=False
 
          for i in range(4):
-            cell=board.board[row+i][col+i]
+            cell=board.board[row+i][c]
 
-            if cell == piece:
-               count+=1
-            elif cell !=".":
-               blocked=True
-
-      if not blocked:
-         if count == 2:
-          score +=2
-      elif count == 3:
-         score += 5
-
-   for row in range (3,6):
-      for col in range(4):
-         count = 0
-         blocked= False
-
-         for i in range(4):
-            cell=board.board[row-i][col+i]
-
-            if cell == piece:
+            if cell==piece:
                count+=1
             elif cell!=".":
-               blocked =True
+               blocked=True
 
          if not blocked:
             if count==2:
                score+=2
-            elif count == 3:
-                score +=5
-      
-      board.board[row][col]="."
+            elif count==3:
+               score+=5
+
+   
+   for row in range(3):
+      for c in range(4):
+         count=0
+         blocked=False
+
+         for i in range(4):
+            cell=board.board[row+i][c+i]
+
+            if cell==piece:
+               count+=1
+            elif cell!=".":
+               blocked=True
+
+         if not blocked:
+            if count==2:
+               score+=2
+            elif count==3:
+               score+=5
+
+   
+   for row in range(3,6):
+      for c in range(4):
+         count=0
+         blocked=False
+
+         for i in range(4):
+            cell=board.board[row-i][c+i]
+
+            if cell==piece:
+               count+=1
+            elif cell!=".":
+               blocked=True
+
+         if not blocked:
+            if count==2:
+               score+=2
+            elif count==3:
+               score+=5
+
+   
+   board.board[placed_row][col]="."
+
    return score
 
          
