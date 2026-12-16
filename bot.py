@@ -194,8 +194,45 @@ def score_move(col,piece):
 
    return score
 
-         
+def opponent_move(piece):
+   score = 0
 
+   for col in range (7):
+      if board.board[0][col]==".":
+         for row in range(5,-1,-1):
+            if board.board[row][col]==".":
+               board.board[row][col]=piece
+
+               if board.check_win(piece):
+                  score = 100
+
+               board.board[row][col]="."
+               break
+   return score
+
+def lookahead(col,piece):
+   row = None
+
+   for r in range(5,-1,-1):
+      if board.board[r][col]==".":
+         row = r
+         break
+      if row is None:
+         return 100
+      board.board[row][col]= piece
+
+      if piece=="o":
+         other="x"
+      else:
+         other="o"
+
+      score = opponent_move(other)
+      board.board[row][col]="."
+
+      return score
+                            
+
+           
 def get_move(piece):  
    cols=[]
    for col in range(7):

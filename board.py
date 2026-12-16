@@ -57,3 +57,7 @@ def check_draw():
                 return False
             
         return True
+def reset_board():
+    for row in range(6):
+        for col in range(7):
+            board[row][col] = "."
