@@ -195,17 +195,17 @@ def score_move(col,piece):
    return score
 
 def evaluvate(piece):
-   if piece=="o":
-      other ="x"
+   if piece == "o":
+      other = "x"
    else:
-      other ="o"
+      other = "o"
+
    score = 0
 
    for row in range(6):
       for col in range(4):
-         cells=[]
+         cells = []
          for i in range(4):
-            cells=[]
             cells.append(board.board[row][col+i])
 
          if other not in cells:
@@ -222,90 +222,45 @@ def evaluvate(piece):
          for i in range(4):
             cells.append(board.board[row+i][col])
 
-            if other not in cells:
-               count = cells.count(piece)
-               score += count * count
+         if other not in cells:
+            count = cells.count(piece)
+            score += count * count
 
-            if piece not in cells:
-               count = cells.count(other)
-               score += count * count
+         if piece not in cells:
+            count = cells.count(other)
+            score -= count * count
 
-      for row in range(3):
-         for col in range(4):
-            cells=[]
-            for i in range(4):
-               cells.append(board.board[row+i][col+i])
+   for row in range(3):
+      for col in range(4):
+         cells = []
+         for i in range(4):
+            cells.append(board.board[row+i][col+i])
 
-            if other not in cells:
-               count = cells.count(piece)
-               score += count * count
+         if other not in cells:
+            count = cells.count(piece)
+            score += count * count
 
-            if piece not in cells:
-               count = cells.count(other)
-               score -= count * count
+         if piece not in cells:
+            count = cells.count(other)
+            score -= count * count
 
-         for row in range (3,6):
-            for col in range(4):
-               cells = []
-               for i in range(4):
-                  cells.append(board.board[row-i][col+i])
+   for row in range(3,6):
+      for col in range(4):
+         cells = []
+         for i in range(4):
+            cells.append(board.board[row-i][col+i])
 
-               if other not in cells:
-                  count = cells.count(piece)
-                  score += count * count
+         if other not in cells:
+            count = cells.count(piece)
+            score += count * count
 
-               if piece not in cells:
-                  count = cells.count(other)
-                  score -= count * count
+         if piece not in cells:
+            count = cells.count(other)
+            score -= count * count
+
    return score
 
-def minimax(depth,piece,ai):
-   if piece == "o":
-      other ="x"
-   else:
-      other ="o"
-
-   if board.check_win(ai):
-      return 10000 + depth
-   if board.check_win(other):
-      return - 10000 - depth
-
-   if depth == 0 or board.check_draw():
-      return evaluvate(ai)
-
-   cols =[]
-   for col in range(7):
-      if board.board[0][col]==".":
-         cols.append(col)
-
-   if piece == ai:
-      best_score = -100000
-
-      for col in cols:
-         for row in range(5,-1,-1):
-            if board.board[row][col]==".":
-               board.board[row][col] = piece
-               score = minimax(depth -1,other,ai)
-               board.board[row][col]="."
-               break
-            if score > best_score:
-               best_score = score
-            else:
-               best_score =100000
-
-               for col in cols:
-                  for row in range(5,-1-1):
-                     if board.board[row][col]==".":
-                        board.board[row][col]= piece
-                        score = minimax(depth -1,other,ai)
-                        board.board[row][col]="."
-                        break
-
-                     if score < best_score:
-                        best_score = score
-
-            return best_score
-def minimax(depth,piece,ai):
+def minimax(depth,piece,ai,alpha,beta):
    if piece == "o":
       other = "x"
    else:
@@ -321,7 +276,7 @@ def minimax(depth,piece,ai):
       return evaluvate(ai)
 
    cols = []
-   for col in range(7):
+   for col in [3,2,4,1,5,0,6]:
       if board.board[0][col] == ".":
          cols.append(col)
 
@@ -332,12 +287,18 @@ def minimax(depth,piece,ai):
          for row in range(5,-1,-1):
             if board.board[row][col] == ".":
                board.board[row][col] = piece
-               score = minimax(depth-1,other,ai)
+               score = minimax(depth-1,other,ai,alpha,beta)
                board.board[row][col] = "."
                break
 
          if score > best_score:
             best_score = score
+
+         if best_score > alpha:
+            alpha = best_score
+
+         if beta <= alpha:
+            break
 
    else:
       best_score = 100000
@@ -346,14 +307,43 @@ def minimax(depth,piece,ai):
          for row in range(5,-1,-1):
             if board.board[row][col] == ".":
                board.board[row][col] = piece
-               score = minimax(depth-1,other,ai)
+               score = minimax(depth-1,other,ai,alpha,beta)
                board.board[row][col] = "."
                break
 
          if score < best_score:
             best_score = score
 
+         if best_score < beta:
+            beta = best_score
+         if beta <= alpha:
+            break
+
    return best_score
+
+def minimax_move(piece,depth):
+   if piece == "o":
+      other ="x"
+   else:
+      other = "o"
+
+   best_col = None
+   best_score = -100000
+
+   for col in range(7):
+      if board.board[0][col] == ".":
+         for row in range(5,-1,-1):
+            if board.board[row][col] == ".":
+               board.board[row][col] = piece
+
+               score = minimax(depth -1,other,piece,-100000,100000)
+               board.board[row][col]="."
+               break
+         if score > best_score:
+            best_score =score
+            best_col = col
+
+   return best_col
 def opponent_move(piece):
    score = 0
 
@@ -418,6 +408,5 @@ def get_move(piece):
    move = block_move(other)
    if move != None:
       return move
-   return random.choice(cols)
+   return minimax_move(piece,4)
 
-print(minimax_move("o",2))
