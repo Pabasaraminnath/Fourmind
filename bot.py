@@ -210,11 +210,17 @@ def evaluvate(piece):
 
          if other not in cells:
             count = cells.count(piece)
-            score += count * count
+            if count == 3:
+               score += 50
+            else:
+               score += count * count
 
          if piece not in cells:
             count = cells.count(other)
-            score -= count * count
+            if count == 3:
+                score -= 60
+            else:
+                score -= count * count
 
    for row in range(3):
       for col in range(7):
@@ -224,11 +230,19 @@ def evaluvate(piece):
 
          if other not in cells:
             count = cells.count(piece)
-            score += count * count
+
+            if count ==3:
+               score += 50
+            else:
+                score += count * count
 
          if piece not in cells:
             count = cells.count(other)
-            score -= count * count
+            if count == 3:
+               score -= 60
+            else:
+               score -= count * count
+          
 
    for row in range(3):
       for col in range(4):
@@ -238,11 +252,18 @@ def evaluvate(piece):
 
          if other not in cells:
             count = cells.count(piece)
-            score += count * count
+
+            if count ==3:
+               score += 50
+            else:
+                score += count * count
 
          if piece not in cells:
             count = cells.count(other)
-            score -= count * count
+            if count == 3:
+                 score -= 60
+            else:
+                  score -= count * count
 
    for row in range(3,6):
       for col in range(4):
@@ -252,11 +273,17 @@ def evaluvate(piece):
 
          if other not in cells:
             count = cells.count(piece)
-            score += count * count
+            if count == 3:
+               score += 50
+            else:
+                score += count * count
 
          if piece not in cells:
             count = cells.count(other)
-            score -= count * count
+            if count == 3:
+                 score -= 60
+            else:
+                score -= count * count
 
    return score
 
