@@ -126,6 +126,7 @@ async def main():
             screen.blit(botText, (240, 420))
 
             pygame.display.update()
+            await asyncio.sleep(0)
             continue
 
         if difficultyMenu:
