@@ -1,7 +1,7 @@
 
 import board
 import pygame  # pyright: ignore[reportMissingImports]
-import time
+
 import bot
 mode = input("1.PLAYER VS PLAYER\n2. PLAYER VS BOT\nCHOOSE MODE:")
 if mode == "2":
@@ -35,6 +35,7 @@ game_over = False
 winner = ""
 
 running = True
+botTime = 0
 
 while running:
     for event in pygame.event.get():
@@ -69,32 +70,29 @@ while running:
                                 turn = "o"
                             else:
                                 turn = "x"
-
     if mode == "2" and turn == "o" and not game_over:
-        screen.fill(white)
+        botTime += 1
 
-        thinking = font.render("FOURMIND IS THINKING..",True,(0,0,0))
-        screen.blit(thinking,(180,15))
-        pygame.display.update()
+        if botTime >= 20:
+            if level == "1":
+                col = bot.easy_move()
+            elif level == "2":
+                col = bot.get_move("o")
+            else:
+                col = bot.hard_move("o")
 
-        time.sleep(0.5)
-        if level == "1":
-            col = bot.easy_move()
-        elif level == "2":
-            col = bot.get_move("o")
-        else:
-            col = bot.hard_move("o")
+            if col is not None:
+                if board.drop_piece(col, "o"):
+                    if board.check_win("o"):
+                        game_over = True
+                        winner = "o"
+                    elif board.check_draw():
+                        game_over = True
+                        winner = "draw"
+                    else:
+                        turn = "x"
 
-        if col is not None:
-            if board.drop_piece(col, "o"):
-                if board.check_win("o"):
-                    game_over = True
-                    winner = "o"
-                elif board.check_draw():
-                    game_over = True
-                    winner = "draw"
-                else:
-                    turn = "x"
+            botTime = 0
 
     screen.fill(white)
     pygame.draw.rect(screen,blue,(50,50,600,510))
@@ -133,6 +131,9 @@ while running:
 
       screen.blit(playText,(165,590))
       screen.blit(quitText,(440,590))
+    if mode == "2"and turn == "o" and not game_over:
+        thinking = smallFont.render("FOURMIND IS THINKING..",True,white)
+        screen.blit(thinking,(180,15))
     pygame.display.update()
 
 pygame.quit()
