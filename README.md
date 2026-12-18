@@ -2,6 +2,14 @@
 
 A Connect Four game built with Python and Pygame.
 
+## Download & Play
+
+🚀 [Download Fourmind v1.0.0](https://github.com/Pabasaraminnath/Fourmind/releases/tag/v1.0.0)
+
+Download the Windows executable from the Releases page and start playing!
+
+
+
 ## About
 
 Fourmind lets you play Connect Four against a friend or challenge an AI opponent with three difficulty levels.
