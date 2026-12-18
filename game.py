@@ -1,7 +1,19 @@
 
 import board
 import pygame  # pyright: ignore[reportMissingImports]
+import time
 import bot
+mode = input("1.PLAYER VS PLAYER\n2. PLAYER VS BOT\nCHOOSE MODE:")
+if mode == "2":
+    print("1.EASY")
+    print("2.MEDIUM")
+    print("3.HARD")
+
+    level = input("CHOOSE LEVEL:")
+
+    while level !="1" and level !="2" and level!="3":
+      print("INVALID LEVEL")
+      level = input("CHOOSE LEVEL:")
 
 pygame.init()
 
@@ -34,32 +46,55 @@ while running:
 
             if 150 <= mouse_x <= 370 and 575 <= mouse_y <= 625:
                 board.reset_board()
-                turn ="x"
+                turn = "x"
                 game_over = False
-                winner =""
+                winner = ""
 
             elif 390 <= mouse_x <= 610 and 575 <= mouse_y <= 625:
                 running = False
 
             else:
-                if 50<= mouse_x <= 645:
+                if not game_over and 50 <= mouse_x <= 645:
                     col = (mouse_x - 50) // 85
-                if not game_over:
-                    if board.drop_piece(col,turn):
+
+                    if board.drop_piece(col, turn):
                         if board.check_win(turn):
-                            game_over=True
+                            game_over = True
                             winner = turn
-
                         elif board.check_draw():
-                            game_over =True
+                            game_over = True
                             winner = "draw"
-
                         else:
                             if turn == "x":
                                 turn = "o"
                             else:
-                                turn ="x"
+                                turn = "x"
 
+    if mode == "2" and turn == "o" and not game_over:
+        screen.fill(white)
+
+        thinking = font.render("FOURMIND IS THINKING..",True,(0,0,0))
+        screen.blit(thinking,(180,15))
+        pygame.display.update()
+
+        time.sleep(0.5)
+        if level == "1":
+            col = bot.easy_move()
+        elif level == "2":
+            col = bot.get_move("o")
+        else:
+            col = bot.hard_move("o")
+
+        if col is not None:
+            if board.drop_piece(col, "o"):
+                if board.check_win("o"):
+                    game_over = True
+                    winner = "o"
+                elif board.check_draw():
+                    game_over = True
+                    winner = "draw"
+                else:
+                    turn = "x"
 
     screen.fill(white)
     pygame.draw.rect(screen,blue,(50,50,600,510))
@@ -85,7 +120,7 @@ while running:
       elif winner == "x":
         message = "Red Wins!"
       else:
-        message = "Yellow Wins!"
+        message = "Yelloow Wins!"
 
       text = font.render(message, True, (0, 0, 0))
       screen.blit(text, (220, 10))
