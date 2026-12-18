@@ -3,18 +3,9 @@ import board
 import pygame  # pyright: ignore[reportMissingImports]
 
 import bot
-mode = input("1.PLAYER VS PLAYER\n2. PLAYER VS BOT\nCHOOSE MODE:")
-if mode == "2":
-    print("1.EASY")
-    print("2.MEDIUM")
-    print("3.HARD")
-
-    level = input("CHOOSE LEVEL:")
-
-    while level !="1" and level !="2" and level!="3":
-      print("INVALID LEVEL")
-      level = input("CHOOSE LEVEL:")
-
+mode = "1"
+level = "1"
+menu = True
 pygame.init()
 
 width = 700
@@ -29,6 +20,7 @@ red = (255, 0, 0)
 yellow = (255, 220, 0)
 font = pygame.font.SysFont(None, 50)
 smallFont=pygame.font.SysFont(None,35)
+titleFont = pygame.font.SysFont(None, 80)
 
 turn = "x"
 game_over = False
@@ -36,6 +28,10 @@ winner = ""
 
 running = True
 botTime = 0
+
+menu = True
+difficultyMenu = False
+
 
 while running:
     for event in pygame.event.get():
@@ -45,17 +41,61 @@ while running:
         if event.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = pygame.mouse.get_pos()
 
-            if 150 <= mouse_x <= 370 and 575 <= mouse_y <= 625:
-                board.reset_board()
-                turn = "x"
-                game_over = False
-                winner = ""
+            if menu:
+                if 150 <= mouse_x <= 550 and 300 <= mouse_y <= 370:
+                    mode = "1"
+                    menu = False
+                    board.reset_board()
+                elif 150 <= mouse_x <= 550 and 400 <= mouse_y <= 470:
+                    mode = "2"
+                    menu = False
+                    difficultyMenu = True
+                    board.reset_board()
+            elif difficultyMenu:
+                if 200 <= mouse_x <= 500 and 280 <= mouse_y <= 340:
+                    level = "1"
+                    difficultyMenu = False
+                    turn ="x"
+                    game_over =False
+                    winner =""
+                    board.reset_board()
+                    botTime = 0
 
-            elif 390 <= mouse_x <= 610 and 575 <= mouse_y <= 625:
-                running = False
+                elif 200 <= mouse_x <= 500 and 370 <= mouse_y <= 430:
+                    level = "2"
+                    difficultyMenu = False
+                    turn ="x"
+                    game_over =False
+                    winner =""
+                    board.reset_board()
+                    botTime = 0
 
+                elif 200 <= mouse_x <= 500 and 460 <= mouse_y <= 520:
+                    level = "3"
+                    difficultyMenu = False
+                    turn ="x"
+                    game_over =False
+                    winner =""
+                    board.reset_board()
+                    botTime = 0
             else:
-                if not game_over and 50 <= mouse_x <= 645:
+                if 150 <= mouse_x <= 370 and 575 <= mouse_y <= 625:
+                    board.reset_board()
+                    turn = "x"
+                    game_over = False
+                    winner = ""
+
+                elif 390 <= mouse_x <= 610 and 575 <= mouse_y <= 625:
+                    menu = True
+                    difficultyMenu = False
+                    turn ="x"
+                    game_over = False
+                    winner ="" 
+                    board.reset_board()
+                    botTime = 0
+            
+
+                elif not game_over and 50 <= mouse_x <= 645:
                     col = (mouse_x - 50) // 85
 
                     if board.drop_piece(col, turn):
@@ -70,6 +110,45 @@ while running:
                                 turn = "o"
                             else:
                                 turn = "x"
+
+    if menu:
+        screen.fill(white)
+
+        title = titleFont.render("FOURMIND", True, blue)
+        screen.blit(title, (230, 150))
+
+        pygame.draw.rect(screen, blue, (150, 300, 400, 70))
+        pygame.draw.rect(screen, red, (150, 400, 400, 70))
+
+        pvpText = smallFont.render("PLAYER VS PLAYER", True, white)
+        botText = smallFont.render("PLAYER VS BOT", True, white)
+
+        screen.blit(pvpText, (220, 320))
+        screen.blit(botText, (240, 420))
+
+        pygame.display.update()
+        continue
+
+    if difficultyMenu:
+        screen.fill(white)
+
+        title = titleFont.render("CHOOSE DIFFICULTY", True, blue)
+        screen.blit(title, (100, 150))
+
+        pygame.draw.rect(screen, blue, (200, 280, 300, 60))
+        pygame.draw.rect(screen, yellow, (200, 370, 300, 60))
+        pygame.draw.rect(screen, red, (200, 460, 300, 60))
+
+        easyText = smallFont.render("EASY", True, white)
+        mediumText = smallFont.render("MEDIUM", True, white)
+        hardText = smallFont.render("HARD", True, white)
+
+        screen.blit(easyText, (310, 295))
+        screen.blit(mediumText, (300, 385))
+        screen.blit(hardText, (310, 475))
+
+        pygame.display.update()
+        continue
     if mode == "2" and turn == "o" and not game_over:
         botTime += 1
 
